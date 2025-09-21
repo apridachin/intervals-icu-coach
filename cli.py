@@ -2,8 +2,13 @@ import argparse
 import sys
 from datetime import date, timedelta
 
+from analytics import analyze_totals
 from format import output_data
-from intervals import get_activities, get_power_curves, get_wellness
+from intervals import (
+    get_activities, get_activity_intervals, get_activity_route, get_activity_weather,
+    get_athlete_summary, get_hr_curves, get_power_curves, get_power_hr_curve,
+    get_weather_forecast, get_wellness
+)
 
 
 def get_last_week_dates():
@@ -30,7 +35,7 @@ async def cmd_wellness(args):
     output_data(data, args.out)
 
 
-async def cmd_fitness_curve(args):
+async def cmd_fitness(args):
     oldest, newest = get_last_week_dates()
     oldest = args.oldest or oldest
     newest = args.newest or newest
@@ -42,6 +47,58 @@ async def cmd_fitness_curve(args):
 
 async def cmd_power_curve(args):
     data = await get_power_curves(args.api_key, args.athlete_id, args.curves, args.type, args.verbose)
+    output_data(data, args.out)
+
+
+async def cmd_totals(args):
+    oldest, newest = get_last_week_dates()
+    oldest = args.oldest or oldest
+    newest = args.newest or newest
+
+    raw_data = await get_athlete_summary(args.api_key, args.athlete_id, oldest, newest, args.verbose)
+    analyzed_data = analyze_totals(raw_data)
+
+    # Combine raw data with analysis
+    result = {
+        "period": {"start": oldest, "end": newest},
+        "raw_summary": raw_data,
+        "analysis": analyzed_data
+    }
+
+    output_data(result, args.out)
+
+
+async def cmd_hr_curves(args):
+    data = await get_hr_curves(args.api_key, args.athlete_id, args.curves, args.type, args.verbose)
+    output_data(data, args.out)
+
+
+async def cmd_power_hr_curve(args):
+    oldest, newest = get_last_week_dates()
+    oldest = args.oldest or oldest
+    newest = args.newest or newest
+
+    data = await get_power_hr_curve(args.api_key, args.athlete_id, oldest, newest, args.verbose)
+    output_data(data, args.out)
+
+
+async def cmd_activity_intervals(args):
+    data = await get_activity_intervals(args.api_key, args.activity_id, args.verbose)
+    output_data(data, args.out)
+
+
+async def cmd_activity_weather(args):
+    data = await get_activity_weather(args.api_key, args.activity_id, args.verbose)
+    output_data(data, args.out)
+
+
+async def cmd_activity_route(args):
+    data = await get_activity_route(args.api_key, args.activity_id, args.verbose)
+    output_data(data, args.out)
+
+
+async def cmd_weather_forecast(args):
+    data = await get_weather_forecast(args.api_key, args.athlete_id, args.verbose)
     output_data(data, args.out)
 
 
@@ -69,8 +126,31 @@ def create_parser():
     fitness_parser.add_argument("--newest", help="Newest date (YYYY-MM-DD, default: today)")
 
     power_parser = subparsers.add_parser("power-curve", help="Fetch power curves")
-    power_parser.add_argument("--curves", required=True, help="Curves period (7d|28d|84d|1y|all)")
+    power_parser.add_argument("--curves", default="7d", help="Curves period (7d|28d|84d|1y|all)")
     power_parser.add_argument("--type", default="Ride", help="Sport type (default: Ride)")
+
+    totals_parser = subparsers.add_parser("totals", help="Fetch weekly/period totals with zones and stats")
+    totals_parser.add_argument("--oldest", help="Oldest date (YYYY-MM-DD, default: last week)")
+    totals_parser.add_argument("--newest", help="Newest date (YYYY-MM-DD, default: today)")
+
+    hr_curves_parser = subparsers.add_parser("hr-curves", help="Fetch heart rate curves")
+    hr_curves_parser.add_argument("--curves", default="7d", help="Curves period (7d|28d|84d|1y|all)")
+    hr_curves_parser.add_argument("--type", default="Ride", help="Sport type (default: Ride)")
+
+    power_hr_parser = subparsers.add_parser("power-hr-curve", help="Fetch power-heart rate curves")
+    power_hr_parser.add_argument("--oldest", help="Oldest date (YYYY-MM-DD, default: last week)")
+    power_hr_parser.add_argument("--newest", help="Newest date (YYYY-MM-DD, default: today)")
+
+    activity_intervals_parser = subparsers.add_parser("activity-intervals", help="Fetch intervals for specific activity")
+    activity_intervals_parser.add_argument("--activity-id", required=True, help="Activity ID")
+
+    activity_weather_parser = subparsers.add_parser("activity-weather", help="Fetch weather for specific activity")
+    activity_weather_parser.add_argument("--activity-id", required=True, help="Activity ID")
+
+    activity_route_parser = subparsers.add_parser("activity-route", help="Fetch route for specific activity")
+    activity_route_parser.add_argument("--activity-id", required=True, help="Activity ID")
+
+    subparsers.add_parser("weather", help="Fetch weather forecast")
 
     return parser
 
@@ -89,13 +169,27 @@ def prepare_args(args, config):
 
 
 async def execute_command(args):
-    if args.command == "activities":
+    if args.command == "totals":
+        await cmd_totals(args)
+    elif args.command == "activities":
         await cmd_activities(args)
     elif args.command == "wellness":
         await cmd_wellness(args)
-    elif args.command == "fitness-curve":
-        await cmd_fitness_curve(args)
+    elif args.command == "fitness":
+        await cmd_fitness(args)
     elif args.command == "power-curve":
         await cmd_power_curve(args)
+    elif args.command == "hr-curves":
+        await cmd_hr_curves(args)
+    elif args.command == "power-hr-curve":
+        await cmd_power_hr_curve(args)
+    elif args.command == "activity-intervals":
+        await cmd_activity_intervals(args)
+    elif args.command == "activity-weather":
+        await cmd_activity_weather(args)
+    elif args.command == "activity-route":
+        await cmd_activity_route(args)
+    elif args.command == "weather":
+        await cmd_weather_forecast(args)
     else:
         raise ValueError(f"Unknown command: {args.command}")
