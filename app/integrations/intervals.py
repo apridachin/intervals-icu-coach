@@ -1,10 +1,10 @@
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import urlencode
 
 import asyncio
 import aiohttp
 
-from config import load_config
+from app.config import load_config
 
 config = load_config()
 
@@ -17,7 +17,7 @@ async def _request(session: aiohttp.ClientSession, url: str) -> Any:
         return await response.json()
 
 
-async def get_athlete_summary(oldest: str, newest: str) -> Any:
+async def get_athlete_summary(oldest: str, newest: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/athlete-summary"
     params = {"start": oldest, "end": newest}
@@ -28,7 +28,7 @@ async def get_athlete_summary(oldest: str, newest: str) -> Any:
         return await _request(session, url)
 
 
-async def get_wellness(oldest: str, newest: str, cols: Optional[str] = None) -> Any:
+async def get_wellness(oldest: str, newest: str, cols: str | None = None) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/wellness"
     params = {"oldest": oldest, "newest": newest}
@@ -42,7 +42,7 @@ async def get_wellness(oldest: str, newest: str, cols: Optional[str] = None) -> 
         return await _request(session, url)
 
 
-async def get_power_curves(curves: str, sport_type: str = "Ride") -> Any:
+async def get_power_curves(curves: str, sport_type: str = "Ride") -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/power-curves"
     params = {"curves": curves, "type": sport_type}
@@ -53,7 +53,7 @@ async def get_power_curves(curves: str, sport_type: str = "Ride") -> Any:
         return await _request(session, url)
 
 
-async def get_hr_curves(curves: str, sport_type: str = "Ride") -> Any:
+async def get_hr_curves(curves: str, sport_type: str = "Ride") -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/hr-curves"
     params = {"curves": curves, "type": sport_type}
@@ -64,7 +64,7 @@ async def get_hr_curves(curves: str, sport_type: str = "Ride") -> Any:
         return await _request(session, url)
 
 
-async def get_power_hr_curve(oldest: str, newest: str) -> Any:
+async def get_power_hr_curve(oldest: str, newest: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/power-hr-curve"
     params = {"start": oldest, "end": newest}
@@ -75,7 +75,7 @@ async def get_power_hr_curve(oldest: str, newest: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activities(oldest: str, newest: str) -> Any:
+async def get_activities(oldest: str, newest: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/activities"
     params = {"oldest": oldest, "newest": newest}
@@ -86,7 +86,7 @@ async def get_activities(oldest: str, newest: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activity_intervals(activity_id: str) -> Any:
+async def get_activity_intervals(activity_id: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"activity/{activity_id}/intervals"
 
@@ -96,7 +96,7 @@ async def get_activity_intervals(activity_id: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activity_weather(activity_id: str) -> Any:
+async def get_activity_weather(activity_id: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"activity/{activity_id}/weather"
 
@@ -106,7 +106,7 @@ async def get_activity_weather(activity_id: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activity_route(activity_id: str) -> Any:
+async def get_activity_route(activity_id: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"activity/{activity_id}/route"
 
@@ -116,7 +116,7 @@ async def get_activity_route(activity_id: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activity_power_curve(activity_id: str) -> Any:
+async def get_activity_power_curve(activity_id: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"activity/{activity_id}/power-curve"
 
@@ -126,7 +126,7 @@ async def get_activity_power_curve(activity_id: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activity_hr_curve(activity_id: str) -> Any:
+async def get_activity_hr_curve(activity_id: str) -> dict[str, Any]     :
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"activity/{activity_id}/hr-curve"
 
@@ -136,7 +136,7 @@ async def get_activity_hr_curve(activity_id: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activity_power_histogram(activity_id: str) -> Any:
+async def get_activity_power_histogram(activity_id: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"activity/{activity_id}/power-histogram"
 
@@ -146,7 +146,7 @@ async def get_activity_power_histogram(activity_id: str) -> Any:
         return await _request(session, url)
 
 
-async def get_activity_hr_histogram(activity_id: str) -> Any:
+async def get_activity_hr_histogram(activity_id: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"activity/{activity_id}/hr-histogram"
 
@@ -157,7 +157,7 @@ async def get_activity_hr_histogram(activity_id: str) -> Any:
 
 
 
-async def get_weather_forecast() -> Any:
+async def get_weather_forecast() -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/weather-forecast"
 
@@ -167,7 +167,7 @@ async def get_weather_forecast() -> Any:
         return await _request(session, url)
 
 
-async def get_events(oldest: str, newest: str) -> Any:
+async def get_events(oldest: str, newest: str) -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/events"
     params = {"oldest": oldest, "newest": newest}
@@ -178,7 +178,7 @@ async def get_events(oldest: str, newest: str) -> Any:
         return await _request(session, url)
 
 
-async def get_hr_load_model() -> Any:
+async def get_hr_load_model() -> dict[str, Any]:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/hr-load-model"
 
@@ -188,7 +188,7 @@ async def get_hr_load_model() -> Any:
         return await _request(session, url)
 
 
-async def get_weekly_summary(oldest: str, newest: str) -> Any:
+async def get_weekly_summary(oldest: str, newest: str) -> dict[str, Any]:
     """Fetch combined fitness, totals, and activities data for a week"""
     fitness_cols = "ctl,atl,eftp,rampRate,load7d,load28d"
 

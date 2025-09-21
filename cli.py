@@ -3,10 +3,10 @@ import argparse
 import sys
 from datetime import date, timedelta
 
-from analytics import analyze_totals
-from config import load_config
-from format import output_data
-from intervals import (
+from app.config import load_config
+from app.analytics import analyze_totals
+from app.format import output_data
+from app.integrations.intervals import (
     get_activities, get_activity_hr_curve, get_activity_hr_histogram, get_activity_intervals,
     get_activity_power_curve, get_activity_power_histogram, get_activity_route, get_activity_weather,
     get_athlete_summary, get_events, get_hr_curves, get_hr_load_model, get_power_curves,
