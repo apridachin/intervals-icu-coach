@@ -1,6 +1,7 @@
 from typing import Any, Optional
 from urllib.parse import urlencode
 
+import asyncio
 import aiohttp
 
 from config import load_config
@@ -185,3 +186,23 @@ async def get_hr_load_model() -> Any:
 
     async with aiohttp.ClientSession() as session:
         return await _request(session, url)
+
+
+async def get_weekly_summary(oldest: str, newest: str) -> Any:
+    """Fetch combined fitness, totals, and activities data for a week"""
+    fitness_cols = "ctl,atl,eftp,rampRate,load7d,load28d"
+
+    results = await asyncio.gather(
+        get_wellness(oldest, newest, fitness_cols),
+        get_athlete_summary(oldest, newest),
+        get_activities(oldest, newest)
+    )
+
+    fitness_data, summary_data, activities_data = results
+
+    return {
+        "period": {"start": oldest, "end": newest},
+        "fitness": fitness_data,
+        "summary": summary_data,
+        "activities": activities_data
+    }
