@@ -22,7 +22,7 @@ A tinн CLI that pulls your Intervals.icu data and outputs **JSON**, **CSV**, or
 cp .env.example .env && $EDITOR .env
 
 # 2) Run any command via uv (no venv ceremony):
-uv run ./intervals_cli.py --help
+uv run ./main.py --help
 ```
 
 > If you prefer to install deps once: `uv add aiohttp python-dotenv` (and optionally `uv add --dev ruff`).
@@ -124,21 +124,21 @@ INTERVALS_OUT=                # path; empty = stdout
 ```bash
 # Activities for Q1 2025 as server CSV
 touch .env && echo "INTERVALS_API_KEY=..." >> .env
-uv run ./intervals_cli.py \
+uv run ./main.py \
   activities --oldest 2025-01-01 --newest 2025-03-31 \
   --format csv --out q1_activities.csv
 
 # Wellness (CTL/ATL/eFTP) as JSON
-uv run ./intervals_cli.py \
+uv run ./main.py \
   wellness --oldest 2025-06-01 --newest 2025-06-30 \
   --cols ctl,atl,eftp --format json
 
 # Fitness curve (just wellness convenience)
-uv run ./intervals_cli.py \
+uv run ./main.py \
   fitness-curve --oldest 2025-01-01 --newest 2025-09-01 --format md
 
 # Power curve for last 84 days (Ride)
-uv run ./intervals_cli.py \
+uv run ./main.py \
   power-curve --curves 84d --type Ride --format json
 ```
 
@@ -158,7 +158,7 @@ uv run ./intervals_cli.py \
 intervals_cli/
   README.md              # this file
   .env.example
-  intervals_cli.py       # single-file CLI entrypoint
+  main.py       # single-file CLI entrypoint
 ```
 
 > Keep it single-file to stay small. If it grows, split into `api/`, `commands/`, and `formatters/` modules.
