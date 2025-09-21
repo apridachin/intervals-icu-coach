@@ -6,7 +6,7 @@ from analytics import analyze_totals
 from format import output_data
 from intervals import (
     get_activities, get_activity_intervals, get_activity_route, get_activity_weather,
-    get_athlete_summary, get_hr_curves, get_power_curves, get_power_hr_curve,
+    get_athlete_summary, get_events, get_hr_curves, get_power_curves, get_power_hr_curve,
     get_weather_forecast, get_wellness
 )
 
@@ -102,6 +102,15 @@ async def cmd_weather_forecast(args):
     output_data(data, args.out)
 
 
+async def cmd_events(args):
+    oldest, newest = get_last_week_dates()
+    oldest = args.oldest or oldest
+    newest = args.newest or newest
+
+    data = await get_events(args.api_key, args.athlete_id, oldest, newest, args.verbose)
+    output_data(data, args.out)
+
+
 def create_parser():
     parser = argparse.ArgumentParser(description="Intervals.icu CLI")
 
@@ -152,6 +161,10 @@ def create_parser():
 
     subparsers.add_parser("weather", help="Fetch weather forecast")
 
+    events_parser = subparsers.add_parser("events", help="Fetch events (races and workouts)")
+    events_parser.add_argument("--oldest", help="Oldest date (YYYY-MM-DD, default: last week)")
+    events_parser.add_argument("--newest", help="Newest date (YYYY-MM-DD, default: today)")
+
     return parser
 
 
@@ -191,5 +204,7 @@ async def execute_command(args):
         await cmd_activity_route(args)
     elif args.command == "weather":
         await cmd_weather_forecast(args)
+    elif args.command == "events":
+        await cmd_events(args)
     else:
         raise ValueError(f"Unknown command: {args.command}")

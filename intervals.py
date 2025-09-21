@@ -123,3 +123,14 @@ async def get_weather_forecast(api_key: str, athlete_id: str, verbose: bool = Fa
 
     async with aiohttp.ClientSession() as session:
         return await _request(session, url, api_key, verbose)
+
+
+async def get_events(api_key: str, athlete_id: str, oldest: str, newest: str, verbose: bool = False) -> Any:
+    base_url = "https://intervals.icu/api/v1"
+    endpoint = f"athlete/{athlete_id}/events"
+    params = {"oldest": oldest, "newest": newest}
+
+    url = f"{base_url}/{endpoint}?" + urlencode(params)
+
+    async with aiohttp.ClientSession() as session:
+        return await _request(session, url, api_key, verbose)
