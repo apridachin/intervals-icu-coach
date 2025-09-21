@@ -4,12 +4,12 @@ from typing import Dict
 from dotenv import load_dotenv
 
 
-def load_config(env_file: str) -> Dict[str, str]:
-    if os.path.exists(env_file):
-        load_dotenv(env_file)
+def load_config() -> Dict[str, str]:
+    load_dotenv()
 
     return {
-        "api_key": os.getenv("INTERVALS_API_KEY", ""),
-        "athlete_id": os.getenv("INTERVALS_ATHLETE_ID", "0"),
+        "intervals_api_key": os.getenv("INTERVALS_API_KEY", ""),
+        "intervals_athlete_id": os.getenv("INTERVALS_ATHLETE_ID", "0"),
         "out": os.getenv("INTERVALS_OUT", ""),
+
     }

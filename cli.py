@@ -1,8 +1,10 @@
+import asyncio
 import argparse
 import sys
 from datetime import date, timedelta
 
 from analytics import analyze_totals
+from config import load_config
 from format import output_data
 from intervals import (
     get_activities, get_activity_intervals, get_activity_route, get_activity_weather,
@@ -22,7 +24,7 @@ async def cmd_activities(args):
     oldest = args.oldest or oldest
     newest = args.newest or newest
 
-    data = await get_activities(args.api_key, args.athlete_id, oldest, newest, args.verbose)
+    data = await get_activities(oldest, newest)
     output_data(data, args.out)
 
 
@@ -31,7 +33,7 @@ async def cmd_wellness(args):
     oldest = args.oldest or oldest
     newest = args.newest or newest
 
-    data = await get_wellness(args.api_key, args.athlete_id, oldest, newest, args.cols, args.verbose)
+    data = await get_wellness(oldest, newest, args.cols)
     output_data(data, args.out)
 
 
@@ -41,12 +43,12 @@ async def cmd_fitness(args):
     newest = args.newest or newest
 
     fitness_cols = "ctl,atl,eftp,rampRate,load7d,load28d"
-    data = await get_wellness(args.api_key, args.athlete_id, oldest, newest, fitness_cols, args.verbose)
+    data = await get_wellness(oldest, newest, fitness_cols)
     output_data(data, args.out)
 
 
 async def cmd_power_curve(args):
-    data = await get_power_curves(args.api_key, args.athlete_id, args.curves, args.type, args.verbose)
+    data = await get_power_curves(args.curves, args.type)
     output_data(data, args.out)
 
 
@@ -55,10 +57,9 @@ async def cmd_totals(args):
     oldest = args.oldest or oldest
     newest = args.newest or newest
 
-    raw_data = await get_athlete_summary(args.api_key, args.athlete_id, oldest, newest, args.verbose)
+    raw_data = await get_athlete_summary(oldest, newest)
     analyzed_data = analyze_totals(raw_data)
 
-    # Combine raw data with analysis
     result = {
         "period": {"start": oldest, "end": newest},
         "raw_summary": raw_data,
@@ -69,7 +70,7 @@ async def cmd_totals(args):
 
 
 async def cmd_hr_curves(args):
-    data = await get_hr_curves(args.api_key, args.athlete_id, args.curves, args.type, args.verbose)
+    data = await get_hr_curves(args.curves, args.type)
     output_data(data, args.out)
 
 
@@ -78,27 +79,27 @@ async def cmd_power_hr_curve(args):
     oldest = args.oldest or oldest
     newest = args.newest or newest
 
-    data = await get_power_hr_curve(args.api_key, args.athlete_id, oldest, newest, args.verbose)
+    data = await get_power_hr_curve(oldest, newest)
     output_data(data, args.out)
 
 
 async def cmd_activity_intervals(args):
-    data = await get_activity_intervals(args.api_key, args.activity_id, args.verbose)
+    data = await get_activity_intervals(args.activity_id)
     output_data(data, args.out)
 
 
 async def cmd_activity_weather(args):
-    data = await get_activity_weather(args.api_key, args.activity_id, args.verbose)
+    data = await get_activity_weather(args.activity_id)
     output_data(data, args.out)
 
 
 async def cmd_activity_route(args):
-    data = await get_activity_route(args.api_key, args.activity_id, args.verbose)
+    data = await get_activity_route(args.activity_id)
     output_data(data, args.out)
 
 
 async def cmd_weather_forecast(args):
-    data = await get_weather_forecast(args.api_key, args.athlete_id, args.verbose)
+    data = await get_weather_forecast()
     output_data(data, args.out)
 
 
@@ -107,16 +108,14 @@ async def cmd_events(args):
     oldest = args.oldest or oldest
     newest = args.newest or newest
 
-    data = await get_events(args.api_key, args.athlete_id, oldest, newest, args.verbose)
+    data = await get_events(oldest, newest)
     output_data(data, args.out)
 
 
 def create_parser():
     parser = argparse.ArgumentParser(description="Intervals.icu CLI")
 
-    parser.add_argument("--athlete-id", help="Athlete ID (default: env or 0)")
     parser.add_argument("--out", help="Output file path (default: env or stdout)")
-    parser.add_argument("--verbose", action="store_true", help="Extra request logging")
     parser.add_argument("--env-file", default=".env", help="Custom .env path (default: .env)")
 
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
@@ -169,13 +168,10 @@ def create_parser():
 
 
 def prepare_args(args, config):
-    api_key = config["api_key"]
-    if not api_key:
+    if not config["intervals_api_key"]:
         print("Error: INTERVALS_API_KEY is required", file=sys.stderr)
         sys.exit(1)
 
-    args.api_key = api_key
-    args.athlete_id = args.athlete_id or config["athlete_id"]
     args.out = args.out or config["out"] or None
 
     return args
@@ -208,3 +204,25 @@ async def execute_command(args):
         await cmd_events(args)
     else:
         raise ValueError(f"Unknown command: {args.command}")
+
+    
+async def main():
+    parser = create_parser()
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        return
+
+    config = load_config()
+    args = prepare_args(args, config)
+
+    try:
+        await execute_command(args)
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
