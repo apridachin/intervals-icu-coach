@@ -7,9 +7,10 @@ from analytics import analyze_totals
 from config import load_config
 from format import output_data
 from intervals import (
-    get_activities, get_activity_intervals, get_activity_route, get_activity_weather,
-    get_athlete_summary, get_events, get_hr_curves, get_power_curves, get_power_hr_curve,
-    get_weather_forecast, get_wellness
+    get_activities, get_activity_hr_curve, get_activity_hr_histogram, get_activity_intervals,
+    get_activity_power_curve, get_activity_power_histogram, get_activity_route, get_activity_weather,
+    get_athlete_summary, get_events, get_hr_curves, get_hr_load_model, get_power_curves,
+    get_power_hr_curve, get_weather_forecast, get_wellness
 )
 
 
@@ -98,6 +99,33 @@ async def cmd_activity_route(args):
     output_data(data, args.out)
 
 
+async def cmd_activity_power_curve(args):
+    data = await get_activity_power_curve(args.activity_id)
+    output_data(data, args.out)
+
+
+async def cmd_activity_hr_curve(args):
+    data = await get_activity_hr_curve(args.activity_id)
+    output_data(data, args.out)
+
+
+async def cmd_activity_power_histogram(args):
+    data = await get_activity_power_histogram(args.activity_id)
+    output_data(data, args.out)
+
+
+async def cmd_activity_hr_histogram(args):
+    data = await get_activity_hr_histogram(args.activity_id)
+    output_data(data, args.out)
+
+
+async def cmd_hr_load_model(args):
+    data = await get_hr_load_model()
+    output_data(data, args.out)
+
+
+
+
 async def cmd_weather_forecast(args):
     data = await get_weather_forecast()
     output_data(data, args.out)
@@ -164,6 +192,20 @@ def create_parser():
     events_parser.add_argument("--oldest", help="Oldest date (YYYY-MM-DD, default: last week)")
     events_parser.add_argument("--newest", help="Newest date (YYYY-MM-DD, default: today)")
 
+    activity_power_curve_parser = subparsers.add_parser("activity-power-curve", help="Fetch power curve for specific activity")
+    activity_power_curve_parser.add_argument("--activity-id", required=True, help="Activity ID")
+
+    activity_hr_curve_parser = subparsers.add_parser("activity-hr-curve", help="Fetch HR curve for specific activity")
+    activity_hr_curve_parser.add_argument("--activity-id", required=True, help="Activity ID")
+
+    activity_power_histogram_parser = subparsers.add_parser("activity-power-histogram", help="Fetch power histogram for specific activity")
+    activity_power_histogram_parser.add_argument("--activity-id", required=True, help="Activity ID")
+
+    activity_hr_histogram_parser = subparsers.add_parser("activity-hr-histogram", help="Fetch HR histogram for specific activity")
+    activity_hr_histogram_parser.add_argument("--activity-id", required=True, help="Activity ID")
+
+    subparsers.add_parser("hr-load-model", help="Fetch HR load model configuration")
+
     return parser
 
 
@@ -202,6 +244,16 @@ async def execute_command(args):
         await cmd_weather_forecast(args)
     elif args.command == "events":
         await cmd_events(args)
+    elif args.command == "activity-power-curve":
+        await cmd_activity_power_curve(args)
+    elif args.command == "activity-hr-curve":
+        await cmd_activity_hr_curve(args)
+    elif args.command == "activity-power-histogram":
+        await cmd_activity_power_histogram(args)
+    elif args.command == "activity-hr-histogram":
+        await cmd_activity_hr_histogram(args)
+    elif args.command == "hr-load-model":
+        await cmd_hr_load_model(args)
     else:
         raise ValueError(f"Unknown command: {args.command}")
 

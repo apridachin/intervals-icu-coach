@@ -115,6 +115,47 @@ async def get_activity_route(activity_id: str) -> Any:
         return await _request(session, url)
 
 
+async def get_activity_power_curve(activity_id: str) -> Any:
+    base_url = "https://intervals.icu/api/v1"
+    endpoint = f"activity/{activity_id}/power-curve"
+
+    url = f"{base_url}/{endpoint}"
+
+    async with aiohttp.ClientSession() as session:
+        return await _request(session, url)
+
+
+async def get_activity_hr_curve(activity_id: str) -> Any:
+    base_url = "https://intervals.icu/api/v1"
+    endpoint = f"activity/{activity_id}/hr-curve"
+
+    url = f"{base_url}/{endpoint}"
+
+    async with aiohttp.ClientSession() as session:
+        return await _request(session, url)
+
+
+async def get_activity_power_histogram(activity_id: str) -> Any:
+    base_url = "https://intervals.icu/api/v1"
+    endpoint = f"activity/{activity_id}/power-histogram"
+
+    url = f"{base_url}/{endpoint}"
+
+    async with aiohttp.ClientSession() as session:
+        return await _request(session, url)
+
+
+async def get_activity_hr_histogram(activity_id: str) -> Any:
+    base_url = "https://intervals.icu/api/v1"
+    endpoint = f"activity/{activity_id}/hr-histogram"
+
+    url = f"{base_url}/{endpoint}"
+
+    async with aiohttp.ClientSession() as session:
+        return await _request(session, url)
+
+
+
 async def get_weather_forecast() -> Any:
     base_url = "https://intervals.icu/api/v1"
     endpoint = f"athlete/{config['intervals_athlete_id']}/weather-forecast"
@@ -131,6 +172,16 @@ async def get_events(oldest: str, newest: str) -> Any:
     params = {"oldest": oldest, "newest": newest}
 
     url = f"{base_url}/{endpoint}?" + urlencode(params)
+
+    async with aiohttp.ClientSession() as session:
+        return await _request(session, url)
+
+
+async def get_hr_load_model() -> Any:
+    base_url = "https://intervals.icu/api/v1"
+    endpoint = f"athlete/{config['intervals_athlete_id']}/hr-load-model"
+
+    url = f"{base_url}/{endpoint}"
 
     async with aiohttp.ClientSession() as session:
         return await _request(session, url)
