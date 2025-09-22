@@ -12,6 +12,7 @@ from app.integrations.intervals import (
     get_athlete_summary, get_events, get_hr_curves, get_hr_load_model, get_power_curves,
     get_power_hr_curve, get_weather_forecast, get_weekly_summary, get_wellness
 )
+from app.agent.chat import run_interactive
 
 
 def get_last_week_dates():
@@ -149,6 +150,10 @@ async def cmd_weekly_summary(args):
     output_data(data, args.out)
 
 
+async def cmd_chat(args):
+    await run_interactive()
+
+
 def create_parser():
     parser = argparse.ArgumentParser(description="Intervals.icu CLI")
 
@@ -218,6 +223,8 @@ def create_parser():
     weekly_summary_parser.add_argument("--oldest", help="Oldest date (YYYY-MM-DD, default: last week)")
     weekly_summary_parser.add_argument("--newest", help="Newest date (YYYY-MM-DD, default: today)")
 
+    chat_parser = subparsers.add_parser("chat", help="Start an interactive chat session with the AI assistant")
+
     return parser
 
 
@@ -252,6 +259,7 @@ async def execute_command(args):
         "events": cmd_events,
         "hr-load-model": cmd_hr_load_model,
         "weekly-summary": cmd_weekly_summary,
+        "chat": cmd_chat,
     }
 
     command_handler = command_map.get(args.command)
