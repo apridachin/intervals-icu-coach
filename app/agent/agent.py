@@ -4,10 +4,7 @@ import json
 import textwrap
 from typing import Any
 
-from app.agent.tools import (
-    get_available_tools,
-    handle_tool_call,
-)
+from app.agent.tools import get_tool_definitions, get_tool, handle_tool_call
 from app.integrations.openai import (
     create_stream,
     add_message,
@@ -81,7 +78,7 @@ async def run_agent(
                 user_message=user_message,
                 conversation_id=conversation_id,
                 model=model,
-                tools=get_available_tools(),
+                tools=get_tool_definitions(),
             )
 
             async with stream as s:

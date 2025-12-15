@@ -2,7 +2,7 @@ from enum import Enum
 import json
 
 from openai import AsyncOpenAI, NOT_GIVEN
-from openai.types.chat.chat_completion_tool_param import ChatCompletionToolParam
+from openai.types.responses import FunctionToolParam
 from openai.lib.streaming.responses._responses import AsyncResponseStreamManager
 from pydantic import BaseModel
 
@@ -19,7 +19,7 @@ def create_stream(
     conversation_id: str,
     user_message: str,
     model: str,
-    tools: list[ChatCompletionToolParam] | None = None,
+    tools: list[FunctionToolParam] | None = None,
     reasoning: bool = False,
 ) -> AsyncResponseStreamManager[None]:
     return client.responses.stream(
