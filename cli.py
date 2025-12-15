@@ -4,7 +4,6 @@ import sys
 from datetime import date, timedelta
 
 from app.config import load_config
-from app.analytics import analyze_totals
 from app.format import output_data
 from app.integrations.intervals import (
     get_activities, get_activity_hr_curve, get_activity_hr_histogram, get_activity_intervals,
@@ -60,12 +59,10 @@ async def cmd_totals(args):
     newest = args.newest or newest
 
     raw_data = await get_athlete_summary(oldest, newest)
-    analyzed_data = analyze_totals(raw_data)
 
     result = {
         "period": {"start": oldest, "end": newest},
-        "raw_summary": raw_data,
-        "analysis": analyzed_data
+        "summary": raw_data,
     }
 
     output_data(result, args.out)

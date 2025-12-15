@@ -17,9 +17,9 @@ async def _request(session: aiohttp.ClientSession, url: str) -> Any:
         return await response.json()
 
 
-async def get_athlete_summary(oldest: str, newest: str) -> dict[str, Any]:
+async def get_athlete_summary(oldest: str, newest: str) -> list[dict[str, Any]]:
     base_url = "https://intervals.icu/api/v1"
-    endpoint = f"athlete/{config['intervals_athlete_id']}/athlete-summary"
+    endpoint = f"athlete/{config['intervals_athlete_id']}/athlete-summary.json"
     params = {"start": oldest, "end": newest}
 
     url = f"{base_url}/{endpoint}?" + urlencode(params)

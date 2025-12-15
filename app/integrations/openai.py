@@ -13,46 +13,25 @@ config = load_config()
 client = AsyncOpenAI(api_key=config["openai_api_key"])
 
 
-class SupportedModels(Enum):
-    GPT_4_1 = "gpt-4.1"
-    GPT_4_1_MINI = "gpt-4.1-mini"
-
-
-class ModelLimits(BaseModel):
-    context: int
-    max_output: int
-    encoding: str
-
-
-MODEL_CONTEXT_LIMITS = {
-    SupportedModels.GPT_4_1: ModelLimits(
-        context=1047576, max_output=32768, encoding="o200k_base"
-    ),
-    SupportedModels.GPT_4_1_MINI: ModelLimits(
-        context=1047576, max_output=32768, encoding="o200k_base"
-    ),
-}
-
-
 def create_stream(
     *,
     user_id: int,
     conversation_id: str,
     user_message: str,
-    model: SupportedModels,
-    max_output_tokens: int,
-    temperature: float = 0.2,
+    model: str,
     tools: list[ChatCompletionToolParam] | None = None,
+    reasoning: bool = False,
 ) -> AsyncResponseStreamManager[None]:
     return client.responses.stream(
         conversation={"id": conversation_id},
         input=[{"role": "user", "content": user_message}],
-        model=model.value,
-        temperature=temperature,
-        max_output_tokens=max_output_tokens if max_output_tokens else NOT_GIVEN,
+        model=model,
         tools=tools if tools else NOT_GIVEN,
         truncation="auto",
-        reasoning=NOT_GIVEN,
+        reasoning={
+            "effort": "medium",
+            "summary": "concise",
+        } if reasoning else NOT_GIVEN,
         safety_identifier=f"{user_id}",
         prompt_cache_key=f"{user_id}:{conversation_id}",
     )
@@ -96,14 +75,14 @@ async def add_tool_call(conversation_id: str, tool_call_id: str, tool_name: str,
     )
 
 
-async def add_tool_result(conversation_id: str, tool_call_id: str, result: dict):
+async def add_tool_output(conversation_id: str, tool_call_id: str, output: dict):
     await client.conversations.items.create(
         conversation_id,
         items=[
             {
                 "type": "function_call_output",
                 "call_id": tool_call_id,
-                "output": json.dumps(result),
+                "output": json.dumps(output),
             }
         ],
     )

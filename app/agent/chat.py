@@ -16,7 +16,7 @@ from app.integrations import openai
 class ChatContext:
     user_id: int
     conversation_id: str | None
-    model: openai.SupportedModels
+    model: str
     prompt_session: PromptSession
 
 
@@ -35,7 +35,7 @@ def create_context() -> ChatContext:
     return ChatContext(
         user_id=config["intervals_athlete_id"],
         conversation_id=None,
-        model=openai.SupportedModels.GPT_4_1_MINI,
+        model="gpt-5-mini",
         prompt_session=PromptSession(multiline=True, key_bindings=kb),
     )
 
@@ -125,15 +125,15 @@ async def send_message(ctx: ChatContext, user_input: str) -> str:
                         tool_info.append(f"🔧 Calling {tool['name']}")
                         print(f"🔧 Calling {tool['name']}")
 
-        elif "event: tool_result" in event_data:
+        elif "event: tool_output" in event_data:
             lines = event_data.strip().split('\n')
             for line in lines:
                 if line.startswith("data: "):
                     data = json.loads(line[6:])
-                    if 'tool_result' in data:
-                        tool_result = data['tool_result']
+                    if 'output' in data:
+                        tool_output = data['output']
                         tool_info.append("✓")
-                        print(f"🔧 Tool result received: {tool_result}")
+                        print(f"🔧 Tool result received: {tool_output}")
 
         elif "event: final" in event_data:
             lines = event_data.strip().split('\n')

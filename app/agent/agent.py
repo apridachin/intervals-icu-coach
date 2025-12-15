@@ -11,9 +11,8 @@ from app.agent.tools import (
 from app.integrations.openai import (
     create_stream,
     add_message,
-    add_tool_result,
+    add_tool_output,
     get_messages,
-    SupportedModels,
 )
 
 logger = logging.getLogger(__name__)
@@ -65,9 +64,7 @@ async def run_agent(
     user_id: int,
     conversation_id: str,
     user_message: str,
-    model: SupportedModels = SupportedModels.GPT_4_1_MINI,
-    max_output_tokens: int = 10_000,
-    temperature: float = 0.2,
+    model: str = "gpt-5-mini",
     step_cap: int = 50,
 ) -> AsyncGenerator[str]:
     """Streaming agent that yields SSE events."""
@@ -84,8 +81,6 @@ async def run_agent(
                 user_message=user_message,
                 conversation_id=conversation_id,
                 model=model,
-                temperature=temperature,
-                max_output_tokens=max_output_tokens,
                 tools=get_available_tools(),
             )
 
@@ -95,6 +90,12 @@ async def run_agent(
                         delta = event.delta
                         assistant_text += delta
                         yield format_sse("token", {"delta": delta})
+
+                    if event.type == "response.reasoning_text.done":
+                        yield format_sse("reasoning", {"text": event.text})
+
+                    if event.type == "response.reasoning_summary_part.done":
+                        yield format_sse("reasoning_summary_part", {"summary_part": event.part.text})
 
                     elif event.type == "response.output_item.done":
                         if event.item.type == "function_call":
@@ -117,18 +118,18 @@ async def run_agent(
 
             if tool_calls:
                 for tool_call in tool_calls:
-                    result = await handle_tool_call(
+                    output = await handle_tool_call(
                         conversation_id=conversation_id,
                         tool_call=tool_call,
                     )
 
-                    await add_tool_result(
+                    await add_tool_output(
                         conversation_id=conversation_id,
                         tool_call_id=tool_call["call_id"],
-                        result=result,
+                        output=output,
                     )
 
-                    yield format_sse("tool_result", {"tool_response": result})
+                    yield format_sse("tool_output", {"output": output})
 
                 continue
 
