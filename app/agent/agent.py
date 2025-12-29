@@ -4,7 +4,7 @@ import json
 import textwrap
 from typing import Any
 
-from app.agent.tools import get_tool_definitions, get_tool, handle_tool_call
+from app.agent.tools import get_tool_definitions, handle_tool_call
 from app.integrations.openai import (
     create_stream,
     add_message,
